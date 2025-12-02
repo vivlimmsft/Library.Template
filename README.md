@@ -30,6 +30,53 @@
 
 ## Consumption
 
+### Adding this template to an existing repo
+
+*Please read through this entire section before beginning. If you have already added Library.Template to your repo, skip past this section.*
+
+Before you begin, you must have a local clone of Library.Template somewhere on your box, separate from the repo you intend to expand this template into.
+
+```ps1
+git clone https://github.com/AArnott/Library.Template.git
+cd Library.Template
+```
+
+If you need to use a branch other than `main`, switch to it now.
+
+Run `git rev-parse HEAD` inside of that clone and make note of the resulting commit hash. This is the template commit that will be merged into your repo.
+
+For example, to save it in a temporary PowerShell variable:
+
+```ps1
+$libraryTemplate = (git rev-parse HEAD)
+echo $libraryTemplate
+```
+
+Now, change the working directory from Library.Template to your repo, and make sure that the working tree is clean:
+
+```ps1
+cd ../YourRepo
+git status
+# On branch your-branch-name
+# nothing to commit, working tree clean
+```
+
+If you haven't already, add Library.Template as a remote and fetch it.
+
+```ps1
+git remote add libtemplate https://github.com/AArnott/Library.Template.git
+git fetch libtemplate
+```
+
+Next, merge Library.Template into your repo by manually creating a merge commit at a low level. (details about this are later in the README)
+
+```ps1
+$tree = (git write-tree)
+# Assuming you saved the Library.Template commit from earlier as $libraryTemplate
+$combined = (git commit-tree -p HEAD -p $libraryTemplate $tree -m "Merged latest Library Template")
+git merge $combined
+```
+
 Once you've expanded this template for your own use, you should **run the `Expand-Template.ps1` script** to customize the template for your own project.
 
 Further customize your repo by:
@@ -39,10 +86,19 @@ Further customize your repo by:
 
 [Activate Renovate automated dependency updates](https://docs.renovatebot.com/getting-started/installing-onboarding/) for your repo.
 
+**IMPORTANT**: If using a pull request to get your changes into your repo, you must *merge* your PR. If you *squash* your PR, history will be lost and you will have to repeatedly resolve the same merge conflicts at the next Library.Template update.
+
+**CAUTION**: when merging this for the first time, a github-hosted repo may close issues in your repo with the same number as issues that this repo closed in git commit messages.
+Verify after completing your PR by visiting your github closed issues, sorted by recently updated, and reactivate any that were inadvertently closed by this merge.
+This shouldn't be a recurring issue because going forward, we will avoid referencing github issues with simple `#123` syntax in this repo's history.
+
+Congratulations. You're all done.
+Next time you want to sync to latest from Library.Template, you can the simple `git merge` steps given at the start of the next section.
+
 ### Maintaining your repo based on this template
 
 The best way to keep your repo in sync with this template's evolving features and best practices is to periodically merge the template into your repo:
-`
+
 ```ps1
 git fetch
 git checkout origin/main
